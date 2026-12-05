@@ -1,21 +1,20 @@
-import { FilePlus2 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { EmptyState } from "@/components/layout/EmptyState";
+import { TransactionForm } from "@/components/transaction/TransactionForm";
+import { previewNextInvoiceNumber } from "@/services/invoice-number.service";
 
-export default function CreateTransactionPage() {
+export const dynamic = "force-dynamic";
+
+export default async function CreateTransactionPage() {
+  const initialInvoicePreview = await previewNextInvoiceNumber(new Date());
+
   return (
     <div>
       <PageHeader
         title="Buat Nota"
-        description="Catat transaksi secara manual dengan satu atau banyak item barang."
+        description="Input transaksi manual satu atau banyak barang dengan perhitungan total otomatis."
       />
 
-      <EmptyState
-        icon={FilePlus2}
-        title="Form Transaksi Manual"
-        description="Modul input transaksi manual multi-item akan diimplementasikan pada Phase 4."
-      />
+      <TransactionForm initialInvoicePreview={initialInvoicePreview} />
     </div>
   );
 }
-
