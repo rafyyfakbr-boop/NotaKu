@@ -1,0 +1,100 @@
+/* Thermal Receipt Screen & Print Stylesheet */
+
+.thermal-receipt {
+  background-color: #ffffff;
+  color: #000000;
+  font-family: "Courier New", Courier, ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+  -webkit-font-smoothing: none;
+  box-sizing: border-box;
+  margin-left: auto;
+  margin-right: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.thermal-receipt-58mm {
+  width: 58mm;
+  padding: 3mm 2.5mm;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.thermal-receipt-80mm {
+  width: 80mm;
+  padding: 4mm 3.5mm;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.thermal-receipt-a4 {
+  width: 100%;
+  max-width: 190mm;
+  padding: 10mm 12mm;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.thermal-divider {
+  border: 0;
+  border-top: 1px dashed #000000;
+  margin: 6px 0;
+  width: 100%;
+}
+
+.thermal-receipt-58mm .thermal-divider {
+  margin: 4px 0;
+}
+
+.thermal-receipt-a4 .thermal-divider {
+  margin: 10px 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .receipt-print-canvas {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+    display: block !important;
+  }
+
+  .thermal-receipt {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    page-break-inside: auto;
+  }
+
+  .thermal-receipt-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .thermal-receipt-summary {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+

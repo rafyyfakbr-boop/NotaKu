@@ -27,6 +27,7 @@ import {
   DEFAULT_UNITS,
   PAYMENT_METHOD_LABELS,
   type PaymentMethod,
+  type StoreSettingsDTO,
   type TransactionDTO,
 } from "@/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,9 +45,11 @@ import {
 } from "@/components/ui/dialog";
 import { TransactionItemRow } from "./TransactionItemRow";
 import { TransactionSummaryCard } from "./TransactionSummaryCard";
+import { DraftReceiptPreviewModal } from "@/components/receipt/DraftReceiptPreviewModal";
 
 interface TransactionFormProps {
   initialInvoicePreview: string;
+  storeSettings?: StoreSettingsDTO;
   mode?: "create" | "edit";
   initialValues?: TransactionFormInput;
   onSubmitOverride?: (
@@ -66,6 +69,7 @@ function createEmptyItem() {
 
 export function TransactionForm({
   initialInvoicePreview,
+  storeSettings,
   mode = "create",
   initialValues,
   onSubmitOverride,
@@ -75,6 +79,7 @@ export function TransactionForm({
   const [savedTransaction, setSavedTransaction] = React.useState<TransactionDTO | null>(
     null
   );
+  const [previewOpen, setPreviewOpen] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const defaultFormValues: TransactionFormInput = initialValues ?? {
@@ -112,6 +117,9 @@ export function TransactionForm({
   const watchedPaymentMethod =
     (useWatch({ control, name: "paymentMethod" }) as PaymentMethod | undefined) ?? "CASH";
   const watchedDate = useWatch({ control, name: "transactionDate" });
+  const watchedCustomerName = useWatch({ control, name: "customerName" }) ?? "";
+  const watchedCustomerAddress = useWatch({ control, name: "customerAddress" }) ?? "";
+  const watchedNotes = useWatch({ control, name: "notes" }) ?? "";
 
   // Perbarui preview nomor nota otomatis saat tanggal transaksi diganti (mode create)
   React.useEffect(() => {
@@ -143,6 +151,47 @@ export function TransactionForm({
       Number.isFinite(watchedTax) ? watchedTax : 0
     );
   }, [watchedItems, watchedDiscount, watchedTax]);
+
+  const draftTransaction = React.useMemo<TransactionDTO>(() => {
+    const nowIso = new Date().toISOString();
+    return {
+      id: "draft",
+      invoiceNumber: invoicePreview,
+      customerName: watchedCustomerName.trim() || null,
+      customerAddress: watchedCustomerAddress.trim() || null,
+      transactionDate: watchedDate || nowIso,
+      subtotal: calculation.subtotal.toNumber(),
+      discount: calculation.discount.toNumber(),
+      tax: calculation.tax.toNumber(),
+      total: calculation.total.toNumber(),
+      totalQuantity: calculation.totalQuantity.toNumber(),
+      paymentMethod: watchedPaymentMethod,
+      notes: watchedNotes.trim() || null,
+      status: "COMPLETED",
+      items: watchedItems.map((item, idx) => {
+        const calcItem = calculation.items[idx];
+        return {
+          id: `draft-item-${idx}`,
+          itemName: item?.itemName?.trim() || "(Belum diisi)",
+          quantity: calcItem ? calcItem.quantity.toNumber() : 0,
+          unit: item?.unit?.trim() || "Pcs",
+          unitPrice: calcItem ? calcItem.unitPrice.toNumber() : 0,
+          subtotal: calcItem ? calcItem.subtotal.toNumber() : 0,
+        };
+      }),
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+  }, [
+    invoicePreview,
+    watchedCustomerName,
+    watchedCustomerAddress,
+    watchedDate,
+    watchedPaymentMethod,
+    watchedNotes,
+    watchedItems,
+    calculation,
+  ]);
 
   const onSubmit = async (data: TransactionFormInput) => {
     setIsSubmitting(true);
@@ -361,9 +410,20 @@ export function TransactionForm({
             errors={errors}
             isSubmitting={isSubmitting}
             submitLabel={mode === "edit" ? "Simpan Perubahan" : "Simpan Transaksi"}
+            onPreviewReceipt={storeSettings ? () => setPreviewOpen(true) : undefined}
           />
         </div>
       </form>
+
+      {/* Modal Preview Struk Sebelum Disimpan */}
+      {storeSettings && (
+        <DraftReceiptPreviewModal
+          open={previewOpen}
+          onOpenChange={setPreviewOpen}
+          draftTransaction={draftTransaction}
+          storeSettings={storeSettings}
+        />
+      )}
 
       {/* Dialog Sukses Setelah Simpan Transaksi */}
       <Dialog
