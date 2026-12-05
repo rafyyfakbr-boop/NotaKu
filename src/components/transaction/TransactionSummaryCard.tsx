@@ -1,7 +1,7 @@
 "use client";
 
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
-import { Loader2, Save } from "lucide-react";
+import { Eye, Loader2, Save } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +28,7 @@ interface TransactionSummaryCardProps {
   errors: FieldErrors<TransactionFormInput>;
   isSubmitting: boolean;
   submitLabel?: string;
+  onPreviewReceipt?: () => void;
 }
 
 export function TransactionSummaryCard({
@@ -41,6 +42,7 @@ export function TransactionSummaryCard({
   errors,
   isSubmitting,
   submitLabel = "Simpan Transaksi",
+  onPreviewReceipt,
 }: TransactionSummaryCardProps) {
   return (
     <Card className="lg:sticky lg:top-6">
@@ -167,20 +169,34 @@ export function TransactionSummaryCard({
           )}
         </div>
 
-        {/* Tombol Simpan */}
-        <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Menyimpan...
-            </>
-          ) : (
-            <>
-              <Save className="h-4 w-4" />
-              {submitLabel}
-            </>
+        {/* Tombol Simpan & Preview */}
+        <div className="space-y-2 pt-1">
+          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Menyimpan...
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4" />
+                {submitLabel}
+              </>
+            )}
+          </Button>
+
+          {onPreviewReceipt && (
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={onPreviewReceipt}
+            >
+              <Eye className="h-4 w-4" />
+              Preview Struk
+            </Button>
           )}
-        </Button>
+        </div>
       </CardContent>
     </Card>
   );
