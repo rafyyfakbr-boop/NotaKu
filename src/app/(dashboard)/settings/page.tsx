@@ -1,21 +1,20 @@
-import { Settings } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { EmptyState } from "@/components/layout/EmptyState";
+import { StoreSettingsForm } from "@/components/settings/StoreSettingsForm";
+import { getStoreSettings } from "@/services/settings.service";
 
-export default function SettingsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function SettingsPage() {
+  const settings = await getStoreSettings();
+
   return (
     <div>
       <PageHeader
         title="Pengaturan Toko"
-        description="Atur identitas toko, rekening pembayaran, footer nota, dan ukuran kertas default."
+        description="Atur identitas toko, rekening pembayaran, footer ucapan terima kasih, dan ukuran kertas default."
       />
 
-      <EmptyState
-        icon={Settings}
-        title="Pengaturan Identitas Toko"
-        description="Form pengaturan toko akan diimplementasikan pada Phase 7."
-      />
+      <StoreSettingsForm initialSettings={settings} />
     </div>
   );
 }
-
