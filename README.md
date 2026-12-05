@@ -110,11 +110,15 @@ Pencetakan pada versi awal menggunakan **dialog cetak browser** (`window.print()
 
 ---
 
-## Migrasi ke PostgreSQL (Opsional / Production)
+## Setup Database Supabase (PostgreSQL)
 
-Schema Prisma telah dirancang kompatibel dengan PostgreSQL (menggunakan tipe `Decimal`, relasi FK eksplisit, dan indeks kolom standar):
-
-1. Ubah `provider = "sqlite"` menjadi `provider = "postgresql"` pada `prisma/schema.prisma`.
-2. Perbarui `DATABASE_URL` pada file `.env` menuju koneksi PostgreSQL Anda.
-3. Hapus folder `prisma/migrations` lama (khusus SQLite) lalu jalankan `npx prisma migrate dev --name init_postgres`.
-4. Jalankan `npx prisma generate` dan `npm run db:seed`.
+1. Buka proyek di Supabase Dashboard → klik **Connect** → tab **ORMs → Prisma**.
+2. Salin **Transaction Pooler (port 6543)** ke `DATABASE_URL` (dengan `?pgbouncer=true`) dan **Session Pooler / Direct Connection (port 5432)** ke `DIRECT_URL` di file `.env` (lihat format pada `.env.example`).
+   - Jika password mengandung karakter khusus (`@`, `#`, `/`, `?`, `%`), pastikan sudah di-URL-encode (misal `@` → `%40`).
+3. Jalankan migrasi & seed:
+   ```powershell
+   npx prisma validate
+   npx prisma generate
+   npx prisma migrate dev --name init_supabase
+   npm run db:seed
+   ```

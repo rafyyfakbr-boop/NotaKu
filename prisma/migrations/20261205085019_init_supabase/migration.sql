@@ -1,16 +1,18 @@
 -- CreateTable
 CREATE TABLE "users" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "password" TEXT NOT NULL,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" DATETIME NOT NULL
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "users_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "store_settings" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "storeName" TEXT NOT NULL,
     "address" TEXT,
     "phone" TEXT,
@@ -23,41 +25,46 @@ CREATE TABLE "store_settings" (
     "digitalPaymentHolder" TEXT,
     "receiptFooter" TEXT,
     "paperSize" TEXT NOT NULL DEFAULT '80mm',
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" DATETIME NOT NULL
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "store_settings_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "transactions" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "invoiceNumber" TEXT NOT NULL,
     "customerName" TEXT,
     "customerAddress" TEXT,
-    "transactionDate" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "subtotal" DECIMAL NOT NULL,
-    "discount" DECIMAL NOT NULL DEFAULT 0,
-    "tax" DECIMAL NOT NULL DEFAULT 0,
-    "total" DECIMAL NOT NULL,
-    "totalQuantity" DECIMAL NOT NULL,
+    "transactionDate" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "subtotal" DECIMAL(65,30) NOT NULL,
+    "discount" DECIMAL(65,30) NOT NULL DEFAULT 0,
+    "tax" DECIMAL(65,30) NOT NULL DEFAULT 0,
+    "total" DECIMAL(65,30) NOT NULL,
+    "totalQuantity" DECIMAL(65,30) NOT NULL,
     "paymentMethod" TEXT NOT NULL DEFAULT 'CASH',
     "notes" TEXT,
     "status" TEXT NOT NULL DEFAULT 'COMPLETED',
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" DATETIME NOT NULL
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "transactions_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "transaction_items" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "transactionId" TEXT NOT NULL,
     "itemName" TEXT NOT NULL,
-    "quantity" DECIMAL NOT NULL,
+    "quantity" DECIMAL(65,30) NOT NULL,
     "unit" TEXT NOT NULL DEFAULT 'Pcs',
-    "unitPrice" DECIMAL NOT NULL,
-    "subtotal" DECIMAL NOT NULL,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" DATETIME NOT NULL,
-    CONSTRAINT "transaction_items_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "transactions" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+    "unitPrice" DECIMAL(65,30) NOT NULL,
+    "subtotal" DECIMAL(65,30) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "transaction_items_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
@@ -83,3 +90,6 @@ CREATE INDEX "transactions_status_transactionDate_idx" ON "transactions"("status
 
 -- CreateIndex
 CREATE INDEX "transaction_items_transactionId_idx" ON "transaction_items"("transactionId");
+
+-- AddForeignKey
+ALTER TABLE "transaction_items" ADD CONSTRAINT "transaction_items_transactionId_fkey" FOREIGN KEY ("transactionId") REFERENCES "transactions"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -130,53 +130,56 @@ export async function createTransaction(
 
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {
-      const created = await prisma.$transaction(async (tx) => {
-        const invoiceNumber =
-          customInvoice ?? (await generateNextInvoiceNumber(tx, txDate, attempt));
+      const created = await prisma.$transaction(
+        async (tx) => {
+          const invoiceNumber =
+            customInvoice ?? (await generateNextInvoiceNumber(tx, txDate, attempt));
 
-        const createdTx = await tx.transaction.create({
-          data: {
-            invoiceNumber,
-            customerName: data.customerName?.trim() || null,
-            customerAddress: data.customerAddress?.trim() || null,
-            transactionDate: txDate,
-            subtotal: new Prisma.Decimal(calculation.subtotal.toFixed(2)),
-            discount: new Prisma.Decimal(calculation.discount.toFixed(2)),
-            tax: new Prisma.Decimal(calculation.tax.toFixed(2)),
-            total: new Prisma.Decimal(calculation.total.toFixed(2)),
-            totalQuantity: new Prisma.Decimal(calculation.totalQuantity.toFixed(3)),
-            paymentMethod: data.paymentMethod,
-            notes: data.notes?.trim() || null,
-            status: "COMPLETED",
-            items: {
-              create: data.items.map((item, idx) => {
-                const calcItem = calculation.items[idx];
-                if (!calcItem) {
-                  throw new TransactionServiceError(
-                    "Gagal memproses item transaksi",
-                    "ITEM_CALC_ERROR"
-                  );
-                }
+          const createdTx = await tx.transaction.create({
+            data: {
+              invoiceNumber,
+              customerName: data.customerName?.trim() || null,
+              customerAddress: data.customerAddress?.trim() || null,
+              transactionDate: txDate,
+              subtotal: new Prisma.Decimal(calculation.subtotal.toFixed(2)),
+              discount: new Prisma.Decimal(calculation.discount.toFixed(2)),
+              tax: new Prisma.Decimal(calculation.tax.toFixed(2)),
+              total: new Prisma.Decimal(calculation.total.toFixed(2)),
+              totalQuantity: new Prisma.Decimal(calculation.totalQuantity.toFixed(3)),
+              paymentMethod: data.paymentMethod,
+              notes: data.notes?.trim() || null,
+              status: "COMPLETED",
+              items: {
+                create: data.items.map((item, idx) => {
+                  const calcItem = calculation.items[idx];
+                  if (!calcItem) {
+                    throw new TransactionServiceError(
+                      "Gagal memproses item transaksi",
+                      "ITEM_CALC_ERROR"
+                    );
+                  }
 
-                return {
-                  itemName: item.itemName.trim(),
-                  quantity: new Prisma.Decimal(calcItem.quantity.toFixed(3)),
-                  unit: item.unit.trim(),
-                  unitPrice: new Prisma.Decimal(calcItem.unitPrice.toFixed(2)),
-                  subtotal: new Prisma.Decimal(calcItem.subtotal.toFixed(2)),
-                };
-              }),
+                  return {
+                    itemName: item.itemName.trim(),
+                    quantity: new Prisma.Decimal(calcItem.quantity.toFixed(3)),
+                    unit: item.unit.trim(),
+                    unitPrice: new Prisma.Decimal(calcItem.unitPrice.toFixed(2)),
+                    subtotal: new Prisma.Decimal(calcItem.subtotal.toFixed(2)),
+                  };
+                }),
+              },
             },
-          },
-          include: {
-            items: {
-              orderBy: { createdAt: "asc" },
+            include: {
+              items: {
+                orderBy: { createdAt: "asc" },
+              },
             },
-          },
-        });
+          });
 
-        return createdTx;
-      });
+          return createdTx;
+        },
+        { maxWait: 10000, timeout: 15000 }
+      );
 
       return serializeTransaction(created);
     } catch (error) {
@@ -198,8 +201,15 @@ export async function createTransaction(
         throw error;
       }
 
+      console.error("[createTransaction] Database error:", error);
+
+      const detail =
+        process.env.NODE_ENV !== "production" && error instanceof Error
+          ? ` Detail: ${error.message}`
+          : "";
+
       throw new TransactionServiceError(
-        "Gagal menyimpan transaksi ke database. Silakan coba lagi.",
+        `Gagal menyimpan transaksi ke database. Silakan coba lagi.${detail}`,
         "DB_ERROR"
       );
     }
@@ -277,8 +287,8 @@ export async function listTransactions(
   const search = filters.search?.trim();
   if (search) {
     where.OR = [
-      { invoiceNumber: { contains: search } },
-      { customerName: { contains: search } },
+      { invoiceNumber: { contains: search, mode: "insensitive" } },
+      { customerName: { contains: search, mode: "insensitive" } },
     ];
   }
 
@@ -374,51 +384,54 @@ export async function updateTransaction(
   }
 
   // Update transaksi secara atomic tanpa menghapus record transaksi (nomor nota tetap terjaga)
-  const updated = await prisma.$transaction(async (tx) => {
-    await tx.transactionItem.deleteMany({
-      where: { transactionId: id },
-    });
+  const updated = await prisma.$transaction(
+    async (tx) => {
+      await tx.transactionItem.deleteMany({
+        where: { transactionId: id },
+      });
 
-    return tx.transaction.update({
-      where: { id },
-      data: {
-        customerName: data.customerName?.trim() || null,
-        customerAddress: data.customerAddress?.trim() || null,
-        transactionDate: txDate,
-        subtotal: new Prisma.Decimal(calculation.subtotal.toFixed(2)),
-        discount: new Prisma.Decimal(calculation.discount.toFixed(2)),
-        tax: new Prisma.Decimal(calculation.tax.toFixed(2)),
-        total: new Prisma.Decimal(calculation.total.toFixed(2)),
-        totalQuantity: new Prisma.Decimal(calculation.totalQuantity.toFixed(3)),
-        paymentMethod: data.paymentMethod,
-        notes: data.notes?.trim() || null,
-        items: {
-          create: data.items.map((item, idx) => {
-            const calcItem = calculation.items[idx];
-            if (!calcItem) {
-              throw new TransactionServiceError(
-                "Gagal memproses item transaksi",
-                "ITEM_CALC_ERROR"
-              );
-            }
+      return tx.transaction.update({
+        where: { id },
+        data: {
+          customerName: data.customerName?.trim() || null,
+          customerAddress: data.customerAddress?.trim() || null,
+          transactionDate: txDate,
+          subtotal: new Prisma.Decimal(calculation.subtotal.toFixed(2)),
+          discount: new Prisma.Decimal(calculation.discount.toFixed(2)),
+          tax: new Prisma.Decimal(calculation.tax.toFixed(2)),
+          total: new Prisma.Decimal(calculation.total.toFixed(2)),
+          totalQuantity: new Prisma.Decimal(calculation.totalQuantity.toFixed(3)),
+          paymentMethod: data.paymentMethod,
+          notes: data.notes?.trim() || null,
+          items: {
+            create: data.items.map((item, idx) => {
+              const calcItem = calculation.items[idx];
+              if (!calcItem) {
+                throw new TransactionServiceError(
+                  "Gagal memproses item transaksi",
+                  "ITEM_CALC_ERROR"
+                );
+              }
 
-            return {
-              itemName: item.itemName.trim(),
-              quantity: new Prisma.Decimal(calcItem.quantity.toFixed(3)),
-              unit: item.unit.trim(),
-              unitPrice: new Prisma.Decimal(calcItem.unitPrice.toFixed(2)),
-              subtotal: new Prisma.Decimal(calcItem.subtotal.toFixed(2)),
-            };
-          }),
+              return {
+                itemName: item.itemName.trim(),
+                quantity: new Prisma.Decimal(calcItem.quantity.toFixed(3)),
+                unit: item.unit.trim(),
+                unitPrice: new Prisma.Decimal(calcItem.unitPrice.toFixed(2)),
+                subtotal: new Prisma.Decimal(calcItem.subtotal.toFixed(2)),
+              };
+            }),
+          },
         },
-      },
-      include: {
-        items: {
-          orderBy: { createdAt: "asc" },
+        include: {
+          items: {
+            orderBy: { createdAt: "asc" },
+          },
         },
-      },
-    });
-  });
+      });
+    },
+    { maxWait: 10000, timeout: 15000 }
+  );
 
   return serializeTransaction(updated);
 }

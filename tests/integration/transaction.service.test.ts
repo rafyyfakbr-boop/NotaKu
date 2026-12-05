@@ -28,7 +28,7 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe("Transaction & Report Service Integration (SQLite)", () => {
+describe("Transaction & Report Service Integration", () => {
   it("menyimpan transaksi multi-item secara atomic dan menghitung total di server", async () => {
     const created = await createTransaction({
       transactionDate: TEST_DATE,
