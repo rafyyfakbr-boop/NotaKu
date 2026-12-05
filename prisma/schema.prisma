@@ -1,0 +1,86 @@
+// NotaKu Database Schema
+// Menggunakan SQLite untuk development lokal dan siap migrasi ke PostgreSQL
+// (cukup ubah provider menjadi "postgresql" dan sesuaikan DATABASE_URL).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model StoreSettings {
+  id                   String   @id @default(cuid())
+  storeName            String
+  address              String?
+  phone                String?
+  logo                 String?
+  bankName             String?
+  bankAccountNumber    String?
+  bankAccountHolder    String?
+  digitalPaymentName   String?
+  digitalPaymentNumber String?
+  digitalPaymentHolder String?
+  receiptFooter        String?
+  paperSize            String   @default("80mm")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("store_settings")
+}
+
+model Transaction {
+  id              String            @id @default(cuid())
+  invoiceNumber   String            @unique
+  customerName    String?
+  customerAddress String?
+  transactionDate DateTime          @default(now())
+  subtotal        Decimal
+  discount        Decimal           @default(0)
+  tax             Decimal           @default(0)
+  total           Decimal
+  totalQuantity   Decimal
+  paymentMethod   String            @default("CASH")
+  notes           String?
+  status          String            @default("COMPLETED")
+  items           TransactionItem[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([transactionDate])
+  @@index([customerName])
+  @@index([paymentMethod])
+  @@index([status])
+  @@index([status, transactionDate])
+  @@map("transactions")
+}
+
+model TransactionItem {
+  id            String      @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  itemName      String
+  quantity      Decimal
+  unit          String      @default("Pcs")
+  unitPrice     Decimal
+  subtotal      Decimal
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([transactionId])
+  @@map("transaction_items")
+}
+
