@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
@@ -13,6 +13,16 @@ export const metadata: Metadata = {
   title: "NotaKu — Pencatatan Transaksi & Cetak Nota Thermal",
   description:
     "Aplikasi pencatatan transaksi manual dan cetak struk thermal untuk toko dan usaha kecil.",
+  applicationName: "NotaKu",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "NotaKu",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#16A34A",
 };
 
 export default function RootLayout({
