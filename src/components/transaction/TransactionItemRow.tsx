@@ -4,7 +4,7 @@ import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { calculateItemSubtotal, formatRupiah } from "@/lib/money";
+import { calculateItemSubtotal, formatRupiah, parseNumericInput } from "@/lib/money";
 import type { TransactionFormInput } from "@/schemas/transaction.schema";
 
 interface TransactionItemRowProps {
@@ -15,15 +15,6 @@ interface TransactionItemRowProps {
   unitPriceValue: number;
   canRemove: boolean;
   onRemove: () => void;
-}
-
-function parseNumericInput(value: string): number {
-  if (value === "" || value === null || value === undefined) {
-    return 0;
-  }
-  const normalized = value.replace(",", ".");
-  const parsed = Number(normalized);
-  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 export function TransactionItemRow({

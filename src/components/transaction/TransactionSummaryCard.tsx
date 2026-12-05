@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import { formatQuantity, formatRupiah } from "@/lib/money";
+import { formatQuantity, formatRupiah, parseNumericInput } from "@/lib/money";
 import {
   PAYMENT_METHODS,
   PAYMENT_METHOD_LABELS,
@@ -28,15 +28,6 @@ interface TransactionSummaryCardProps {
   errors: FieldErrors<TransactionFormInput>;
   isSubmitting: boolean;
   submitLabel?: string;
-}
-
-function parseNumericInput(value: string): number {
-  if (value === "" || value === null || value === undefined) {
-    return 0;
-  }
-  const normalized = value.replace(",", ".");
-  const parsed = Number(normalized);
-  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 export function TransactionSummaryCard({

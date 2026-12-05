@@ -27,6 +27,21 @@ export function toDecimal(value: number | string | Decimal | null | undefined): 
   return new Decimal(value);
 }
 
+export function parseNumericInput(value: unknown): number {
+  if (value === "" || value === null || value === undefined) {
+    return 0;
+  }
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : 0;
+  }
+  const normalized = String(value).trim().replace(",", ".");
+  if (normalized === "") {
+    return 0;
+  }
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 export function calculateItemSubtotal(
   quantity: number | string | Decimal,
   unitPrice: number | string | Decimal
