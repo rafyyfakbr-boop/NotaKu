@@ -6,6 +6,7 @@ import { ArrowLeft, FilePlus2, History, Printer, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ThermalReceipt } from "@/components/receipt/ThermalReceipt";
+import { BluetoothPrintButton } from "@/components/printer/BluetoothPrintButton";
 import { useReceiptPrint } from "@/hooks/use-receipt-print";
 import { cn } from "@/lib/utils";
 import {
@@ -95,9 +96,17 @@ export function ReceiptPreviewClient({
               })}
             </div>
 
-            <Button onClick={() => handlePrint()} size="sm">
+            <BluetoothPrintButton
+              transaction={transaction}
+              storeSettings={storeSettings}
+              selectedPaperSize={paperSize}
+              onFallbackBrowserPrint={() => handlePrint()}
+              size="sm"
+            />
+
+            <Button onClick={() => handlePrint()} variant="outline" size="sm">
               <Printer className="h-4 w-4" />
-              Cetak Struk
+              Browser Print
             </Button>
           </div>
         </div>
@@ -146,9 +155,16 @@ export function ReceiptPreviewClient({
               Riwayat Transaksi
             </Link>
           </Button>
-          <Button onClick={() => handlePrint()}>
+          <BluetoothPrintButton
+            transaction={transaction}
+            storeSettings={storeSettings}
+            selectedPaperSize={paperSize}
+            onFallbackBrowserPrint={() => handlePrint()}
+            size="default"
+          />
+          <Button onClick={() => handlePrint()} variant="outline">
             <Printer className="h-4 w-4" />
-            Cetak ({paperSize})
+            Browser Print ({paperSize})
           </Button>
         </div>
       </div>
