@@ -37,3 +37,13 @@ Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
 
+# Capacitor Android build artifacts
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/app/src/main/assets/public/
+/android/capacitor-cordova-android-plugins/
+*.apk
+*.aab
+
