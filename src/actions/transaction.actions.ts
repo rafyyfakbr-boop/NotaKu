@@ -8,6 +8,7 @@ import {
 import {
   cancelTransaction,
   createTransaction,
+  deleteTransaction,
   TransactionServiceError,
   updateTransaction,
 } from "@/services/transaction.service";
@@ -151,6 +152,35 @@ export async function cancelTransactionAction(
     return {
       success: false,
       error: "Terjadi kesalahan saat membatalkan transaksi.",
+    };
+  }
+}
+
+export async function deleteTransactionAction(
+  id: string
+): Promise<ActionResult<{ id: string; invoiceNumber: string }>> {
+  try {
+    const deleted = await deleteTransaction(id);
+
+    revalidatePath("/dashboard");
+    revalidatePath("/transactions");
+    revalidatePath("/reports");
+
+    return {
+      success: true,
+      data: deleted,
+    };
+  } catch (error) {
+    if (error instanceof TransactionServiceError) {
+      return {
+        success: false,
+        error: error.message,
+      };
+    }
+
+    return {
+      success: false,
+      error: "Terjadi kesalahan saat menghapus transaksi.",
     };
   }
 }

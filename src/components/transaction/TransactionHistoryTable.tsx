@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { CancelTransactionButton } from "@/components/transaction/CancelTransactionButton";
+import { DeleteTransactionButton } from "@/components/transaction/DeleteTransactionButton";
 import { formatDateTimeID } from "@/lib/date";
 import { formatQuantity, formatRupiah } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -218,6 +219,12 @@ export function TransactionHistoryTable({
                           />
                         </>
                       )}
+
+                      <DeleteTransactionButton
+                        transactionId={tx.id}
+                        invoiceNumber={tx.invoiceNumber}
+                        variant="icon"
+                      />
                     </div>
                   </TableCell>
                 </TableRow>
@@ -306,6 +313,11 @@ export function TransactionHistoryTable({
                     />
                   </>
                 )}
+                <DeleteTransactionButton
+                  transactionId={tx.id}
+                  invoiceNumber={tx.invoiceNumber}
+                  variant="icon"
+                />
               </div>
             </div>
           );

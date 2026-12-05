@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import {
   cancelTransaction,
   createTransaction,
+  deleteTransaction,
   getTransactionById,
   listTransactions,
   TransactionServiceError,
@@ -221,6 +222,12 @@ describe("Transaction & Report Service Integration", () => {
     expect(report.periodRevenue).toBe(450000);
     expect(report.periodTransactionCount).toBe(3);
     expect(report.periodCancelledCount).toBe(1);
+
+    // 5. Hapus permanen transaksi batal (beserta itemnya via cascade)
+    const deleted = await deleteTransaction(toCancelTx.id);
+    expect(deleted.id).toBe(toCancelTx.id);
+    const afterDelete = await getTransactionById(toCancelTx.id);
+    expect(afterDelete).toBeNull();
   });
 });
 

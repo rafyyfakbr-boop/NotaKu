@@ -466,3 +466,23 @@ export async function cancelTransaction(id: string): Promise<TransactionDTO> {
   return serializeTransaction(cancelled);
 }
 
+export async function deleteTransaction(
+  id: string
+): Promise<{ id: string; invoiceNumber: string }> {
+  const existing = await prisma.transaction.findUnique({
+    where: { id },
+    select: { id: true, invoiceNumber: true },
+  });
+
+  if (!existing) {
+    throw new TransactionServiceError("Transaksi tidak ditemukan", "NOT_FOUND");
+  }
+
+  // Relasi TransactionItem menggunakan onDelete: Cascade sehingga item ikut terhapus atomic
+  await prisma.transaction.delete({
+    where: { id },
+  });
+
+  return existing;
+}
+

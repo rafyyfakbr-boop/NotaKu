@@ -15,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CancelTransactionButton } from "@/components/transaction/CancelTransactionButton";
+import { DeleteTransactionButton } from "@/components/transaction/DeleteTransactionButton";
 import { getTransactionById } from "@/services/transaction.service";
 import { formatDateTimeID } from "@/lib/date";
 import { formatQuantity, formatRupiah } from "@/lib/money";
@@ -79,6 +80,12 @@ export default async function TransactionDetailPage({
                 />
               </>
             )}
+
+            <DeleteTransactionButton
+              transactionId={transaction.id}
+              invoiceNumber={transaction.invoiceNumber}
+              redirectAfterDelete="/transactions"
+            />
           </div>
         }
       />
