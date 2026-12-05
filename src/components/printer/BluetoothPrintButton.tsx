@@ -24,6 +24,7 @@ import {
 import { useBluetoothPrinter } from "@/hooks/use-bluetooth-printer";
 import { PrinterStatusBadge } from "@/components/printer/PrinterStatusBadge";
 import { BluetoothPermissionNotice } from "@/components/printer/BluetoothPermissionNotice";
+import { PrintLoadingOverlay } from "@/components/receipt/PrintLoadingOverlay";
 import { PrinterError } from "@/services/printer/printer.errors";
 import type {
   BluetoothPrinterDevice,
@@ -37,6 +38,7 @@ interface BluetoothPrintButtonProps {
   selectedPaperSize: PaperSize;
   onFallbackBrowserPrint?: () => void;
   size?: "sm" | "default";
+  showLoadingOverlay?: boolean;
 }
 
 function toThermalPaperWidth(
@@ -55,6 +57,7 @@ export function BluetoothPrintButton({
   selectedPaperSize,
   onFallbackBrowserPrint,
   size = "sm",
+  showLoadingOverlay = true,
 }: BluetoothPrintButtonProps) {
   const {
     isNativeAvailable,
@@ -350,6 +353,21 @@ export function BluetoothPrintButton({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <PrintLoadingOverlay
+        visible={showLoadingOverlay && isBusy}
+        mode="bluetooth"
+        title={
+          state.status === "connecting"
+            ? "Menghubungkan ke Printer"
+            : "Mencetak Nota via Bluetooth"
+        }
+        description={
+          state.status === "connecting"
+            ? `Membuka koneksi Bluetooth ke ${preferences.lastPrinter?.name ?? "printer thermal"}...`
+            : `Mengirim data nota ${transaction.invoiceNumber} (${thermalWidth}) ke ${state.connectedDevice?.name ?? "printer thermal"}.`
+        }
+      />
     </>
   );
 }

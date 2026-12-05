@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, FilePlus2, History, Printer, Info } from "lucide-react";
+import { ArrowLeft, FilePlus2, History, Loader2, Printer, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ThermalReceipt } from "@/components/receipt/ThermalReceipt";
+import { PrintLoadingOverlay } from "@/components/receipt/PrintLoadingOverlay";
 import { BluetoothPrintButton } from "@/components/printer/BluetoothPrintButton";
 import { useReceiptPrint } from "@/hooks/use-receipt-print";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,7 @@ export function ReceiptPreviewClient({
     storeSettings.paperSize || "80mm"
   );
 
-  const { contentRef, handlePrint } = useReceiptPrint({
+  const { contentRef, handlePrint, isPrinting } = useReceiptPrint({
     paperSize,
     documentTitle: `Nota-${transaction.invoiceNumber}`,
   });
@@ -104,9 +105,18 @@ export function ReceiptPreviewClient({
               size="sm"
             />
 
-            <Button onClick={() => handlePrint()} variant="outline" size="sm">
-              <Printer className="h-4 w-4" />
-              Browser Print
+            <Button
+              onClick={() => handlePrint()}
+              variant="outline"
+              size="sm"
+              disabled={isPrinting}
+            >
+              {isPrinting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Printer className="h-4 w-4" />
+              )}
+              {isPrinting ? "Menyiapkan..." : "Browser Print"}
             </Button>
           </div>
         </div>
@@ -161,13 +171,29 @@ export function ReceiptPreviewClient({
             selectedPaperSize={paperSize}
             onFallbackBrowserPrint={() => handlePrint()}
             size="default"
+            showLoadingOverlay={false}
           />
-          <Button onClick={() => handlePrint()} variant="outline">
-            <Printer className="h-4 w-4" />
-            Browser Print ({paperSize})
+          <Button
+            onClick={() => handlePrint()}
+            variant="outline"
+            disabled={isPrinting}
+          >
+            {isPrinting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Printer className="h-4 w-4" />
+            )}
+            {isPrinting ? "Menyiapkan Cetak..." : `Browser Print (${paperSize})`}
           </Button>
         </div>
       </div>
+
+      <PrintLoadingOverlay
+        visible={isPrinting}
+        mode="browser"
+        title="Menyiapkan Nota untuk Dicetak"
+        description={`Memuat pratinjau ${transaction.invoiceNumber} (${paperSize}) sebelum membuka dialog cetak.`}
+      />
     </div>
   );
 }

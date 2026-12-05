@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ Splash Screen Icon (240dp canvas, logo berada dalam lingkaran safe-zone 160dp) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+
+    <!-- Kotak hijau rounded NotaKu di tengah safe-zone -->
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M82,58h76c13.25,0 24,10.75 24,24v76c0,13.25 -10.75,24 -24,24h-76c-13.25,0 -24,-10.75 -24,-24v-76c0,-13.25 10.75,-24 24,-24z" />
+
+    <!-- Kertas nota putih rounded -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M94,80h52c4.42,0 8,3.58 8,8v64c0,4.42 -3.58,8 -8,8h-52c-4.42,0 -8,-3.58 -8,-8v-64c0,-4.42 3.58,-8 8,-8z" />
+
+    <!-- Header bar gelap -->
+    <path
+        android:fillColor="#111827"
+        android:pathData="M98,90h28c1.66,0 3,1.34 3,3v0.5c0,1.66 -1.34,3 -3,3h-28c-1.66,0 -3,-1.34 -3,-3v-0.5c0,-1.66 1.34,-3 3,-3z" />
+
+    <!-- Garis pemisah tipis -->
+    <path
+        android:fillColor="#E5E7EB"
+        android:pathData="M95,102.5h50v1.5h-50z" />
+
+    <!-- 3 baris item abu-abu -->
+    <path
+        android:fillColor="#9CA3AF"
+        android:pathData="M97.5,109h45c1.38,0 2.5,1.12 2.5,2.5v0.2c0,1.38 -1.12,2.5 -2.5,2.5h-45c-1.38,0 -2.5,-1.12 -2.5,-2.5v-0.2c0,-1.38 1.12,-2.5 2.5,-2.5z" />
+    <path
+        android:fillColor="#9CA3AF"
+        android:pathData="M97.5,118.5h37c1.38,0 2.5,1.12 2.5,2.5v0.2c0,1.38 -1.12,2.5 -2.5,2.5h-37c-1.38,0 -2.5,-1.12 -2.5,-2.5v-0.2c0,-1.38 1.12,-2.5 2.5,-2.5z" />
+    <path
+        android:fillColor="#9CA3AF"
+        android:pathData="M97.5,128h41c1.38,0 2.5,1.12 2.5,2.5v0.2c0,1.38 -1.12,2.5 -2.5,2.5h-41c-1.38,0 -2.5,-1.12 -2.5,-2.5v-0.2c0,-1.38 1.12,-2.5 2.5,-2.5z" />
+
+    <!-- Garis putus-putus sebelum total -->
+    <path
+        android:fillColor="#D1D5DB"
+        android:pathData="M95,139.5h5.5v1.6h-5.5z M103.5,139.5h5.5v1.6h-5.5z M112,139.5h5.5v1.6h-5.5z M120.5,139.5h5.5v1.6h-5.5z M129,139.5h5.5v1.6h-5.5z M137.5,139.5h7.5v1.6h-7.5z" />
+
+    <!-- Bar total: hijau kiri & gelap kanan -->
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M97.5,146h18c1.38,0 2.5,1.12 2.5,2.5v1.5c0,1.38 -1.12,2.5 -2.5,2.5h-18c-1.38,0 -2.5,-1.12 -2.5,-2.5v-1.5c0,-1.38 1.12,-2.5 2.5,-2.5z" />
+    <path
+        android:fillColor="#111827"
+        android:pathData="M123.5,146h19c1.38,0 2.5,1.12 2.5,2.5v1.5c0,1.38 -1.12,2.5 -2.5,2.5h-19c-1.38,0 -2.5,-1.12 -2.5,-2.5v-1.5c0,-1.38 1.12,-2.5 2.5,-2.5z" />
+</vector>
+

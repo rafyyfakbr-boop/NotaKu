@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash screen background untuk Android <= 11 dengan latar putih & logo NotaKu di tengah -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/white" />
+    <item
+        android:drawable="@drawable/ic_notaku_splash_icon"
+        android:gravity="center" />
+</layer-list>
