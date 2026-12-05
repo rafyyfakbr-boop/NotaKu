@@ -228,3 +228,228 @@ export async function getTransactionById(id: string): Promise<TransactionDTO | n
   return serializeTransaction(tx);
 }
 
+export interface TransactionListFilters {
+  search?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  paymentMethod?: string;
+  status?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface TransactionListResult {
+  items: TransactionDTO[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+function buildDateRangeFilter(dateFrom?: string, dateTo?: string): Prisma.DateTimeFilter | undefined {
+  const filter: Prisma.DateTimeFilter = {};
+
+  if (dateFrom && /^\d{4}-\d{2}-\d{2}$/.test(dateFrom)) {
+    const [y, m, d] = dateFrom.split("-").map(Number);
+    if (y && m && d) {
+      filter.gte = new Date(y, m - 1, d, 0, 0, 0, 0);
+    }
+  }
+
+  if (dateTo && /^\d{4}-\d{2}-\d{2}$/.test(dateTo)) {
+    const [y, m, d] = dateTo.split("-").map(Number);
+    if (y && m && d) {
+      filter.lte = new Date(y, m - 1, d, 23, 59, 59, 999);
+    }
+  }
+
+  return Object.keys(filter).length > 0 ? filter : undefined;
+}
+
+export async function listTransactions(
+  filters: TransactionListFilters = {}
+): Promise<TransactionListResult> {
+  const page = Math.max(1, filters.page ?? 1);
+  const pageSize = Math.min(100, Math.max(1, filters.pageSize ?? 15));
+
+  const where: Prisma.TransactionWhereInput = {};
+
+  const search = filters.search?.trim();
+  if (search) {
+    where.OR = [
+      { invoiceNumber: { contains: search } },
+      { customerName: { contains: search } },
+    ];
+  }
+
+  const dateRange = buildDateRangeFilter(filters.dateFrom, filters.dateTo);
+  if (dateRange) {
+    where.transactionDate = dateRange;
+  }
+
+  if (
+    filters.paymentMethod &&
+    (PAYMENT_METHODS as readonly string[]).includes(filters.paymentMethod)
+  ) {
+    where.paymentMethod = filters.paymentMethod;
+  }
+
+  if (
+    filters.status &&
+    (TRANSACTION_STATUSES as readonly string[]).includes(filters.status)
+  ) {
+    where.status = filters.status;
+  }
+
+  const [totalCount, rows] = await Promise.all([
+    prisma.transaction.count({ where }),
+    prisma.transaction.findMany({
+      where,
+      include: {
+        items: {
+          orderBy: { createdAt: "asc" },
+        },
+      },
+      orderBy: [{ transactionDate: "desc" }, { createdAt: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+  return {
+    items: rows.map(serializeTransaction),
+    totalCount,
+    page,
+    pageSize,
+    totalPages,
+  };
+}
+
+export async function updateTransaction(
+  id: string,
+  rawInput: TransactionFormInput
+): Promise<TransactionDTO> {
+  const parsed = transactionFormSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    const firstMessage =
+      parsed.error.issues[0]?.message ?? "Data transaksi tidak valid";
+    throw new TransactionServiceError(firstMessage, "VALIDATION_ERROR");
+  }
+
+  const existing = await prisma.transaction.findUnique({
+    where: { id },
+    select: { id: true, status: true, transactionDate: true },
+  });
+
+  if (!existing) {
+    throw new TransactionServiceError("Transaksi tidak ditemukan", "NOT_FOUND");
+  }
+
+  if (existing.status === "CANCELLED") {
+    throw new TransactionServiceError(
+      "Transaksi yang sudah dibatalkan tidak dapat diubah",
+      "ALREADY_CANCELLED"
+    );
+  }
+
+  const data = parsed.data;
+  const txDate = parseTransactionDate(data.transactionDate);
+
+  const calculation = calculateTransactionTotals(
+    data.items.map((item) => ({
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+    })),
+    data.discount,
+    data.tax
+  );
+
+  if (calculation.discount.greaterThan(calculation.subtotal)) {
+    throw new TransactionServiceError(
+      "Diskon tidak boleh melebihi subtotal transaksi",
+      "INVALID_DISCOUNT"
+    );
+  }
+
+  // Update transaksi secara atomic tanpa menghapus record transaksi (nomor nota tetap terjaga)
+  const updated = await prisma.$transaction(async (tx) => {
+    await tx.transactionItem.deleteMany({
+      where: { transactionId: id },
+    });
+
+    return tx.transaction.update({
+      where: { id },
+      data: {
+        customerName: data.customerName?.trim() || null,
+        customerAddress: data.customerAddress?.trim() || null,
+        transactionDate: txDate,
+        subtotal: new Prisma.Decimal(calculation.subtotal.toFixed(2)),
+        discount: new Prisma.Decimal(calculation.discount.toFixed(2)),
+        tax: new Prisma.Decimal(calculation.tax.toFixed(2)),
+        total: new Prisma.Decimal(calculation.total.toFixed(2)),
+        totalQuantity: new Prisma.Decimal(calculation.totalQuantity.toFixed(3)),
+        paymentMethod: data.paymentMethod,
+        notes: data.notes?.trim() || null,
+        items: {
+          create: data.items.map((item, idx) => {
+            const calcItem = calculation.items[idx];
+            if (!calcItem) {
+              throw new TransactionServiceError(
+                "Gagal memproses item transaksi",
+                "ITEM_CALC_ERROR"
+              );
+            }
+
+            return {
+              itemName: item.itemName.trim(),
+              quantity: new Prisma.Decimal(calcItem.quantity.toFixed(3)),
+              unit: item.unit.trim(),
+              unitPrice: new Prisma.Decimal(calcItem.unitPrice.toFixed(2)),
+              subtotal: new Prisma.Decimal(calcItem.subtotal.toFixed(2)),
+            };
+          }),
+        },
+      },
+      include: {
+        items: {
+          orderBy: { createdAt: "asc" },
+        },
+      },
+    });
+  });
+
+  return serializeTransaction(updated);
+}
+
+export async function cancelTransaction(id: string): Promise<TransactionDTO> {
+  const existing = await prisma.transaction.findUnique({
+    where: { id },
+    select: { id: true, status: true },
+  });
+
+  if (!existing) {
+    throw new TransactionServiceError("Transaksi tidak ditemukan", "NOT_FOUND");
+  }
+
+  if (existing.status === "CANCELLED") {
+    throw new TransactionServiceError(
+      "Transaksi ini sudah dibatalkan sebelumnya",
+      "ALREADY_CANCELLED"
+    );
+  }
+
+  const cancelled = await prisma.transaction.update({
+    where: { id },
+    data: { status: "CANCELLED" },
+    include: {
+      items: {
+        orderBy: { createdAt: "asc" },
+      },
+    },
+  });
+
+  return serializeTransaction(cancelled);
+}
+
