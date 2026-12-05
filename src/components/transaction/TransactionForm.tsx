@@ -111,7 +111,11 @@ export function TransactionForm({
     name: "items",
   });
 
-  const watchedItems = useWatch({ control, name: "items" }) ?? [];
+  const rawWatchedItems = useWatch({ control, name: "items" });
+  const watchedItems = React.useMemo(
+    () => rawWatchedItems ?? [],
+    [rawWatchedItems]
+  );
   const watchedDiscount = useWatch({ control, name: "discount" }) ?? 0;
   const watchedTax = useWatch({ control, name: "tax" }) ?? 0;
   const watchedPaymentMethod =
